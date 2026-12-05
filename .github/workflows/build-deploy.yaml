@@ -3,9 +3,12 @@
 # SPDX-License-Identifier: Apache-2.0
 name: Build and deploy Java packages
 
+# A push to main publishes the 1.0-SNAPSHOT version, which moves with every merge. A vX.Y.Z tag on main publishes
+# release X.Y.Z, which never moves: downstream projects depend on a release.
 on:
   push:
     branches: ["main"]
+    tags: ["v*"]
   pull_request:
     branches: ["main"]
 
@@ -23,6 +26,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Install JDK
         uses: actions/setup-java@v5
@@ -37,6 +42,19 @@ jobs:
           registry: ${{ env.DOCKER_REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set the release version from the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::release tags are vX.Y.Z, not $GITHUB_REF_NAME"; exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_REF_NAME is not on main; only main is released"; exit 1
+          fi
+          mvn --batch-mode --no-transfer-progress org.codehaus.mojo:versions-maven-plugin:2.18.0:set \
+            -DnewVersion="$version" -DgenerateBackupPoms=false -DprocessAllModules=true
 
       - name: Build Java packages
         id: java-build
