@@ -13,7 +13,8 @@ SPDX-License-Identifier: Apache-2.0
     <parent>
         <groupId>io.helidon.applications</groupId>
         <artifactId>helidon-se</artifactId>
-        <version>4.3.2</version>
+        <!-- 4.4.0 or later: with 4.3.x a reply can lose its first byte (helidon-io/helidon#10861). -->
+        <version>4.4.1</version>
         <relativePath/>
     </parent>
     <groupId>io.dymes</groupId>

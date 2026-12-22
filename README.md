@@ -12,6 +12,7 @@ Libraries to interact with Dymes using Java.
 * [dymes-java](#dymes-java)
   * [Clone with submodules](#clone-with-submodules)
   * [Quickstart](#quickstart)
+  * [Configuring the client](#configuring-the-client)
   * [Examples of interaction with Dymes](#examples-of-interaction-with-dymes)
     * [Appending a new message](#appending-a-new-message)
     * [Querying a single message](#querying-a-single-message)
@@ -40,6 +41,23 @@ make
 See [Dymes Usage Concepts](./dymes/doc/dymes-usage-concepts.md) before leaping into using Dymes,
 and please bear the [Dymes Java Conventions](CONVENTIONS.md) in mind.
 
+
+## Configuring the client
+
+| Setting                  | Default    | Description                                                                 |
+|--------------------------|------------|-----------------------------------------------------------------------------|
+| `http-uri`               | (required) | Address of the Dymes node                                                   |
+| `connect-timeout`        | `PT30S`    | Longest wait for a connection                                               |
+| `read-timeout`           | `PT5M`     | Longest wait for a reply                                                    |
+| `share-connection-cache` | `true`     | Share one pool of connections with the other Helidon web clients in the JVM |
+
+The JVM closes the shared pool as soon as it starts to shut down. A service that still writes to Dymes while it stops
+needs `share-connection-cache` set to `false`: the client then has a pool of its own, open until the client is closed.
+
+The client needs Helidon 4.4.0 or later at run time: with 4.3.x it fails when it is created, with a
+`NoSuchMethodError`. A project that manages its own Helidon version must move it too. With Helidon 4.3.x a reply can
+lose its first byte when several threads share a pool
+([helidon-io/helidon#10861](https://github.com/helidon-io/helidon/issues/10861)).
 
 ---
 ## Examples of interaction with Dymes
