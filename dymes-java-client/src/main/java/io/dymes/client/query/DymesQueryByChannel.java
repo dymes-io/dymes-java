@@ -124,7 +124,7 @@ public class DymesQueryByChannel implements QueryByChannel {
             try (final var response = request.submit(requestString)) {
                 switch (response.status().family()) {
                     case Status.Family.SUCCESSFUL:
-                        final var cursorId = "0x" + response.as(String.class);
+                        final var cursorId = OpenCursorReply.cursorId(response, "Channel query");
                         logger.debug("Cursor [{}] opened in {} ms",
                                      cursorId,
                                      System.currentTimeMillis() - beforeCursor);
