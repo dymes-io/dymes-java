@@ -32,10 +32,8 @@ import static java.util.Objects.requireNonNull;
  *     <li>{@code http-uri}: the node's address, required</li>
  *     <li>{@code connect-timeout}: 30 seconds unless set</li>
  *     <li>{@code read-timeout}: 5 minutes unless set</li>
- *     <li>{@code share-connection-cache}: whether to share one pool of connections with the other Helidon web clients
- *     in the JVM, {@code true} unless set. The JVM closes the shared pool as soon as it starts to shut down, so a
- *     service that still writes while it stops needs {@code false}: the client then has a pool of its own, which
- *     {@link #close()} closes.</li>
+ *     <li>{@code share-connection-cache}: whether to share connections with the other Dymes clients in the JVM,
+ *     {@code true} unless set. With {@code false} the client has its own, which {@link #close()} closes.</li>
  * </ul>
  */
 public class DymesClient implements Dymes, AutoCloseable {
@@ -77,15 +75,15 @@ public class DymesClient implements Dymes, AutoCloseable {
                       .asBoolean()
                       .orElse(true);
 
-        this.httpClient =
+        this.httpClient = new PooledWebClient(
                 WebClientConfig.builder()
                                .addMediaSupport(JacksonSupport.create(om))
                                .addService(WebClientTracing.create())
                                .baseUri(config.get("http-uri").as(URI.class).get())
                                .readTimeout(readTimeout)
                                .connectTimeout(connectTimeout)
-                               .shareConnectionCache(shareConnectionCache)
-                               .build();
+                               .shareConnectionCache(false)
+                               .build(), shareConnectionCache);
 
         logger.debug("Dymes client started.");
     }

@@ -49,10 +49,11 @@ and please bear the [Dymes Java Conventions](CONVENTIONS.md) in mind.
 | `http-uri`               | (required) | Address of the Dymes node                                                   |
 | `connect-timeout`        | `PT30S`    | Longest wait for a connection                                               |
 | `read-timeout`           | `PT5M`     | Longest wait for a reply                                                    |
-| `share-connection-cache` | `true`     | Share one pool of connections with the other Helidon web clients in the JVM |
+| `share-connection-cache` | `true`     | Share connections with the other Dymes clients in the JVM                    |
 
-The JVM closes the shared pool as soon as it starts to shut down. A service that still writes to Dymes while it stops
-needs `share-connection-cache` set to `false`: the client then has a pool of its own, open until the client is closed.
+The client keeps its connections itself, not in Helidon's pool, and doesn't use one again that has been idle for half the
+read timeout: Helidon stops watching it after the whole, and a request sent at that moment fails though the node took it.
+Shared connections stay open when a client is closed, and while the JVM shuts down.
 
 The client needs Helidon 4.4.0 or later at run time: with 4.3.x it fails when it is created, with a
 `NoSuchMethodError`. A project that manages its own Helidon version must move it too. With Helidon 4.3.x a reply can
